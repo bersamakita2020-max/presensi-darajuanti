@@ -21,6 +21,7 @@
     izin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>',
     sakit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
     tl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+    cuti: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>',
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
     kal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>',
     riw: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>',
@@ -211,6 +212,7 @@
       '<button class="btn-aksi b-izin" data-go="ajukan" data-arg="IZIN"><span class="bi">' + I.izin + '</span><div><b>IZIN</b><span>' + (r.bukti_lebih_hari !== undefined ? 'Dokumen bila &gt; ' + esc(r.bukti_lebih_hari) + ' hari' : 'Unggah surat') + '</span></div></button>' +
       '<button class="btn-aksi b-sakit" data-go="ajukan" data-arg="SAKIT"><span class="bi">' + I.sakit + '</span><div><b>SAKIT</b><span>' + (r.bukti_lebih_hari !== undefined ? 'Dokumen bila &gt; ' + esc(r.bukti_lebih_hari) + ' hari' : 'Unggah bukti') + '</span></div></button>' +
       '<button class="btn-aksi b-tl" data-go="ajukan" data-arg="TL"><span class="bi">' + I.tl + '</span><div class="tx"><b>TUGAS LAPANGAN (TL)</b><span>Surat tugas · boleh di luar area</span></div></button>' +
+      '<button class="btn-aksi b-cuti" data-go="ajukan" data-arg="CUTI_TAHUNAN"><span class="bi">' + I.cuti + '</span><div class="tx"><b>AJUKAN CUTI</b><span>Tahunan · Besar · Melahirkan · dll (disetujui admin)</span></div></button>' +
       (r.bisa_tukar ? '<button class="btn-aksi b-tukar" data-go="tukar"><span class="bi">⇄</span><div class="tx"><b>TUKAR SHIFT</b><span>Dengan rekan · disetujui rekan, tanpa admin</span></div>' + (tk.masuk ? '<em class="bdg">' + tk.masuk + '</em>' : '') + '</button>' : '') + '</div>' + notifTukar + notif +
       '<div class="card"><h3>Akumulasi ' + BULAN[wib(t).getUTCMonth()] + '</h3><div class="mini-stat"><div><small>Total terlambat</small><b>' + esc(ak.t_teks || '0 menit') + '</b><small>' + (ak.t_kali || 0) + ' kali</small></div><div><small>Total pulang awal</small><b>' + esc(ak.pa_teks || '0 menit') + '</b><small>' + (ak.pa_kali || 0) + ' kali</small></div></div></div>' +
       '</div></div>' + nav('beranda');
@@ -277,23 +279,29 @@
   // ---------- AJUKAN IZIN/SAKIT/TL (TAHAP 3: dokumen izin/sakit hanya wajib bila > N hari, termasuk yang bersambung)
   // TAHAP 7: TL tanpa unggahan (cukup keterangan ≥ 10 karakter); pengajuan ≤ X hari (digabung yang bersambung) disetujui OTOMATIS ----------
   function viewAjukan(jenis) {
-    if (['IZIN', 'SAKIT', 'TL'].indexOf(jenis) < 0) jenis = 'IZIN';
+    const CUTI_J = ['CUTI_TAHUNAN','CUTI_BESAR','CUTI_MELAHIRKAN','CUTI_ALASAN_PENTING','CUTI_SAKIT','CLTN'];
+    const CUTI_L = { CUTI_TAHUNAN:'Cuti Tahunan', CUTI_BESAR:'Cuti Besar', CUTI_MELAHIRKAN:'Cuti Melahirkan', CUTI_ALASAN_PENTING:'Cuti Alasan Penting', CUTI_SAKIT:'Cuti Sakit', CLTN:'CLTN' };
+    const isCuti = CUTI_J.indexOf(jenis) >= 0;
+    if (['IZIN', 'SAKIT', 'TL'].indexOf(jenis) < 0 && !isCuti) jenis = 'IZIN';
     mulaiGps();
     const t = wib(now()), hari = t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate());
     const ambang = (S.info && S.info.bukti_wajib_lebih_hari !== undefined) ? S.info.bukti_wajib_lebih_hari : 3;
-    const lbl = { IZIN: 'Surat/keterangan izin', SAKIT: 'Surat keterangan sakit', TL: 'Surat tugas' }[jenis];
-    const ketMin = (S.info && S.info.tl_ket_min) || 10, otoMaks = (S.info && S.info.auto_setuju_maks_hari !== undefined) ? +S.info.auto_setuju_maks_hari : 0; // server lama (tanpa info) → anggap tidak ada persetujuan otomatis
+    const lbl = { IZIN: 'Surat/keterangan izin', SAKIT: 'Surat keterangan sakit', TL: 'Surat tugas', CUTI_TAHUNAN: 'Dokumen pendukung (opsional)', CUTI_BESAR: 'Dokumen pendukung', CUTI_MELAHIRKAN: 'Surat dokter/bidan', CUTI_ALASAN_PENTING: 'Dokumen pendukung', CUTI_SAKIT: 'Surat keterangan dokter', CLTN: 'Disposisi / surat usulan' }[jenis] || 'Dokumen';
+    const ketMin = isCuti ? 10 : ((S.info && S.info.tl_ket_min) || 10), otoMaks = (S.info && S.info.auto_setuju_maks_hari !== undefined) ? +S.info.auto_setuju_maks_hari : 0;
     const otoJenis = (S.info && S.info.auto_setuju_jenis) || [], otoOn = otoMaks > 0 && otoJenis.indexOf(jenis) >= 0;
-    const ph = { IZIN: 'Mis. keperluan keluarga mendesak…', SAKIT: 'Mis. demam, istirahat sesuai anjuran dokter…', TL: 'Lokasi & kegiatan tugas lapangan…' }[jenis];
+    const ph = { IZIN: 'Mis. keperluan keluarga mendesak…', SAKIT: 'Mis. demam, istirahat sesuai anjuran dokter…', TL: 'Lokasi & kegiatan tugas lapangan…', CUTI_TAHUNAN: 'Keperluan cuti tahunan…', CUTI_BESAR: 'Alasan cuti besar…', CUTI_MELAHIRKAN: 'Persiapan / pasca melahirkan…', CUTI_ALASAN_PENTING: 'Jelaskan alasan penting…', CUTI_SAKIT: 'Diagnosis / anjuran dokter…', CLTN: 'Alasan CLTN…' }[jenis] || 'Keterangan…';
     const m0 = S.ajTgl && S.ajTgl.m >= hari ? S.ajTgl.m : hari, s0 = S.ajTgl && S.ajTgl.s >= m0 ? S.ajTgl.s : m0;
-    app.innerHTML = '<div class="view">' + appbar('Pengajuan Ketidakhadiran') + '<form class="pad" id="f-aj">' +
-      '<div class="seg">' + ['IZIN', 'SAKIT', 'TL'].map(j => '<button type="button" data-go="ajukan" data-arg="' + j + '" class="' + (j === jenis ? 'on' : '') + '">' + (j === 'TL' ? 'TL' : j.charAt(0) + j.slice(1).toLowerCase()) + '</button>').join('') + '</div>' +
+    const segHtml = isCuti
+      ? '<div class="seg" style="flex-wrap:wrap">' + CUTI_J.map(j => '<button type="button" data-go="ajukan" data-arg="' + j + '" class="' + (j === jenis ? 'on' : '') + '" style="font-size:12px">' + (CUTI_L[j] || j) + '</button>').join('') + '</div><p style="font-size:12px;color:var(--muted);margin:8px 0 0">Cuti mengikuti PP 11/2017 / Perka BKN 24/2017 (PNS) &amp; PP 49/2018 (PPPK). <b>Selalu menunggu persetujuan admin</b>; jika disetujui, tercatat C di jadwal.</p><div id="cuti-saldo" class="bukti-info">Memuat sisa cuti…</div>'
+      : '<div class="seg">' + ['IZIN', 'SAKIT', 'TL'].map(j => '<button type="button" data-go="ajukan" data-arg="' + j + '" class="' + (j === jenis ? 'on' : '') + '">' + (j === 'TL' ? 'TL' : j.charAt(0) + j.slice(1).toLowerCase()) + '</button>').join('') + '</div><p style="font-size:12px;margin:8px 0 0"><button type="button" class="ib" data-go="ajukan" data-arg="CUTI_TAHUNAN" style="border:0;background:none;color:var(--ungu,#7c3aed);font-weight:700;padding:0">Ajukan cuti ASN →</button></p>';
+    app.innerHTML = '<div class="view">' + appbar(isCuti ? ('Pengajuan ' + (CUTI_L[jenis] || 'Cuti')) : 'Pengajuan Ketidakhadiran') + '<form class="pad" id="f-aj">' +
+      segHtml +
       '<div class="card"><div class="row2"><label class="f"><span>Tanggal mulai</span><input class="inp" type="date" name="m" value="' + m0 + '" required></label><label class="f"><span>Tanggal selesai</span><input class="inp" type="date" name="s" value="' + s0 + '" required></label></div>' +
-      '<label class="f"><span>' + (jenis === 'TL' ? 'Keterangan lokasi & kegiatan · <b style="color:var(--merah)">wajib</b>, min. ' + ketMin + ' karakter' : 'Keterangan') + '</span><textarea class="inp" name="k" maxlength="500" required' + (jenis === 'TL' ? ' minlength="' + ketMin + '"' : '') + ' placeholder="' + ph + '"></textarea>' + (jenis === 'TL' ? '<small id="k-hit" style="display:block;text-align:right;font-size:12px;color:var(--muted)">0/' + ketMin + '</small>' : '') + '</label>' +
+      '<label class="f"><span>' + ((jenis === 'TL' || isCuti) ? 'Keterangan · <b style="color:var(--merah)">wajib</b>, min. ' + ketMin + ' karakter' : 'Keterangan') + '</span><textarea class="inp" name="k" maxlength="500" required' + ((jenis === 'TL' || isCuti) ? ' minlength="' + ketMin + '"' : '') + ' placeholder="' + ph + '"></textarea>' + ((jenis === 'TL' || isCuti) ? '<small id="k-hit" style="display:block;text-align:right;font-size:12px;color:var(--muted)">0/' + ketMin + '</small>' : '') + '</label>' +
       '<div id="bukti-info" class="bukti-info"><span class="spin d" style="width:14px;height:14px;border-width:2px"></span> Memeriksa aturan ' + (jenis === 'TL' ? 'pengajuan' : 'dokumen') + '…</div><div id="oto-info" class="bukti-info hidden"></div>' +
       '<div id="up-wrap" class="hidden"><label class="f" style="margin:0"><span>' + lbl + ' · <b style="color:var(--merah)">wajib</b></span></label><div class="upload"><div id="file-chip"></div><div class="row2"><label class="btn sec" style="min-height:46px;font-size:14px">' + I.cam + ' Kamera<input type="file" accept="image/*" capture="environment" class="hidden" id="in-cam"></label><label class="btn sec" style="min-height:46px;font-size:14px">' + I.file + ' Galeri/PDF<input type="file" accept="image/jpeg,image/png,application/pdf" class="hidden" id="in-file"></label></div><p style="font-size:12px;color:var(--muted);margin:8px 0 0">JPG/PNG/PDF, maks. ' + Math.round(((S.info && S.info.bukti_maks_kb) || 2048) / 1024) + ' MB. Foto dikompres otomatis.</p></div></div></div>' +
       '<div class="card" style="padding:8px 16px"><div id="gps-aj">' + gpsAjukan() + '</div><div class="chk ok"><span class="ci">✓</span><b>HP terdaftar</b><span>waktu server ' + jamTeks(now()) + ' WIB</span></div></div>' +
-      '<button class="btn pri" id="b-aj">Kirim Pengajuan</button><p style="font-size:12.5px;color:var(--muted);text-align:center">' + (otoOn ? 'Pengajuan sampai ' + otoMaks + ' hari (termasuk yang bersambung) disetujui otomatis oleh sistem; lebih lama menunggu persetujuan admin. ' : 'Pengajuan berlaku setelah disetujui admin. ') + (jenis === 'TL' ? 'Tugas lapangan tidak perlu unggah surat — cukup keterangan lokasi & kegiatan.' : 'Izin/sakit sampai ' + ambang + ' hari tidak perlu dokumen; lebih dari ' + ambang + ' hari (termasuk yang bersambung dengan pengajuan sebelumnya/sesudahnya) wajib dokumen.') + '</p></form></div>' + nav('beranda');
+      '<button class="btn pri" id="b-aj">Kirim Pengajuan</button><p style="font-size:12.5px;color:var(--muted);text-align:center">' + (isCuti ? 'Pengajuan cuti <b>selalu menunggu persetujuan admin</b>. Setelah disetujui, tanggal tersebut tercatat sebagai <b>C (Cuti)</b> di jadwal &amp; matriks. Lampirkan dokumen bila diminta (surat dokter untuk cuti sakit/melahirkan).' : (otoOn ? 'Pengajuan sampai ' + otoMaks + ' hari (termasuk yang bersambung) disetujui otomatis oleh sistem; lebih lama menunggu persetujuan admin. ' : 'Pengajuan berlaku setelah disetujui admin. ') + (jenis === 'TL' ? 'Tugas lapangan tidak perlu unggah surat — cukup keterangan lokasi & kegiatan.' : 'Izin/sakit sampai ' + ambang + ' hari tidak perlu dokumen; lebih dari ' + ambang + ' hari (termasuk yang bersambung dengan pengajuan sebelumnya/sesudahnya) wajib dokumen.')) + '</p></form></div>' + nav('beranda');
     let bukti = null, wajib = false, cekNo = 0, tCek = null;
     const tampilUnggah = (w, pesan, kelas) => {
       app.querySelectorAll('.aj-bentrok').forEach(x => x.remove());
@@ -303,7 +311,16 @@
       bi.innerHTML = pesan ? (w ? '📎 ' : '✓ ') + esc(pesan) : '';
     };
     const tampilOto = (r) => { const oi = $('#oto-info'); if (!oi) return; if (!r || !r.pesan_otomatis) { oi.classList.add('hidden'); return; } oi.className = 'bukti-info ' + (r.otomatis ? 'bebas' : 'wajib'); oi.innerHTML = (r.otomatis ? '⚡ ' : '⏳ ') + esc(r.pesan_otomatis); };
-    if (jenis === 'TL') { const k = $('#f-aj').k, hit = $('#k-hit'); k.oninput = () => { const n = k.value.trim().length; hit.textContent = n + '/' + ketMin; hit.style.color = n >= ketMin ? 'var(--hijau)' : 'var(--muted)'; }; }
+    if (jenis === 'TL' || isCuti) { const k = $('#f-aj').k, hit = $('#k-hit'); if (k && hit) k.oninput = () => { const n = k.value.trim().length; hit.textContent = n + '/' + ketMin; hit.style.color = n >= ketMin ? 'var(--hijau)' : 'var(--muted)'; }; }
+    if (isCuti) {
+      api('cuti.saldo', {}).then(r => {
+        const el = $('#cuti-saldo'); if (!el) return;
+        const s = r.saldo || {};
+        el.innerHTML = 'Masa kerja ±<b>' + (r.masa_kerja_tahun || 0) + '</b> th' + (r.tmt_kerja ? ' (TMT ' + esc(r.tmt_kerja) + ')' : ' <span style="color:var(--merah)">(TMT belum diisi admin)</span>') +
+          ' · Cuti tahunan ' + s.tahun + ': hak ' + s.hak + (s.bawa ? ' + bawa ' + s.bawa : '') + ', dipakai ' + s.dipakai + ', <b>sisa ' + s.sisa + ' hari kerja</b>' +
+          (r.jumlah_anak != null ? ' · Anak lahir selama berstatus ASN: ' + r.jumlah_anak : '');
+      }).catch(() => { const el = $('#cuti-saldo'); if (el) el.textContent = 'Sisa cuti tidak dapat dimuat.'; });
+    }
     const cekAturan = () => {
       const f = $('#f-aj'); if (!f) return;
       const m = f.m.value, s = f.s.value || m; S.ajTgl = { m, s };
@@ -311,8 +328,12 @@
       const no = ++cekNo;
       api('ajukan.cek', { jenis, tgl_mulai: m, tgl_selesai: s }).then(r => {
         if (no !== cekNo) return;
-        tampilUnggah(jenis === 'TL' && r.ket_min ? false : r.wajib_bukti, r.pesan); // server lama (tanpa ket_min) masih mewajibkan surat tugas TL tampilOto(r);
-        const bi = $('#bukti-info'); if (bi && r.bentrok) bi.insertAdjacentHTML('afterend', '<div class="bukti-info wajib aj-bentrok">⚠ ' + esc(r.bentrok) + ' Ubah tanggal atau batalkan pengajuan lama.</div>');
+        tampilUnggah(jenis === 'TL' && r.ket_min ? false : r.wajib_bukti, r.pesan); tampilOto(r);
+        const bi = $('#bukti-info');
+        document.querySelectorAll('.aj-bentrok,.aj-cuti-msg').forEach(e => e.remove());
+        if (bi && r.bentrok) bi.insertAdjacentHTML('afterend', '<div class="bukti-info wajib aj-bentrok">⚠ ' + esc(r.bentrok) + ' Ubah tanggal atau batalkan pengajuan lama.</div>');
+        if (bi && r.cuti_pesan) bi.insertAdjacentHTML('afterend', '<div class="bukti-info ' + (r.cuti_ok === false ? 'wajib' : '') + ' aj-cuti-msg">' + (r.cuti_ok === false ? '⚠ ' : 'ℹ ') + esc(r.cuti_pesan) + (r.saldo ? ' · Sisa cuti tahunan: <b>' + r.saldo.sisa + '</b> hari kerja' : '') + '</div>');
+        const btn = $('#b-aj'); if (btn) btn.disabled = r.cuti_ok === false;
       }).catch(e => { if (no === cekNo && e.kode !== 'SESI') tampilUnggah(false, e.message, 'bebas'); });
     };
     const jadwalkanCek = () => { clearTimeout(tCek); tCek = setTimeout(cekAturan, 350); };
@@ -334,7 +355,7 @@
     $('#f-aj').onsubmit = async e => {
       e.preventDefault(); const f = e.target, b = $('#b-aj');
       if (f.s.value < f.m.value) return toast('Tanggal selesai sebelum tanggal mulai.', 'bad');
-      if (jenis === 'TL' && f.k.value.trim().length < ketMin) return toast('Keterangan Tugas Lapangan minimal ' + ketMin + ' karakter (lokasi & kegiatan).', 'bad', 5000);
+      if ((jenis === 'TL' || isCuti) && f.k.value.trim().length < ketMin) return toast('Keterangan minimal ' + ketMin + ' karakter.', 'bad', 5000);
       if (wajib && !bukti) return toast(jenis === 'TL' ? 'Surat tugas wajib diunggah.' : 'Dokumen pendukung wajib diunggah untuk izin/sakit lebih dari ' + ambang + ' hari.', 'bad', 5000);
       let pos; try { pos = await posisiSegar(); } catch (er) { return toast(er.message, 'bad', 5000); }
       const data = { jenis, tgl_mulai: f.m.value, tgl_selesai: f.s.value, keterangan: f.k.value, lat: pos.lat, lng: pos.lng, akurasi: pos.akurasi, request_id: rid() };

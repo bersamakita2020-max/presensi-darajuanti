@@ -57,7 +57,7 @@ button{cursor:pointer;border:0;background:none}
 .btn-aksi:after{content:"";position:absolute;right:-26px;bottom:-26px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.12)}
 .b-masuk{background:linear-gradient(135deg,#1fa855,#0b5d3b)}.b-pulang{background:linear-gradient(135deg,#1d4e89,#0b2545)}
 .b-izin{background:linear-gradient(135deg,#f2a900,#c97a00)}.b-sakit{background:linear-gradient(135deg,#e15b5b,#a83232)}
-.b-tl{grid-column:1/-1;min-height:74px;flex-direction:row;align-items:center;gap:14px;background:linear-gradient(135deg,#14a3a8,#0e5e7c)}
+.b-cuti{--aksi:#7c3aed}.b-tl{grid-column:1/-1;min-height:74px;flex-direction:row;align-items:center;gap:14px;background:linear-gradient(135deg,#14a3a8,#0e5e7c)}
 .b-tl b{margin:0;font-size:17px}.b-tl .tx{flex:1}
 .note{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--sh);font-size:13.5px}
 .note .ni{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
