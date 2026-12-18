@@ -109,9 +109,15 @@
     window.scrollTo(0, 0);
   }
   function nav(aktif) {
-    const b = (k, ic, t) => '<button data-go="' + k + '" class="' + (aktif === k ? 'on' : '') + '">' + I[ic] + '<span>' + t + '</span></button>';
-    // TAHAP 8: tab Monitoring hanya untuk akun ber-akses pantau (Kepala Puskesmas); server lama tidak mengirim 'pantau' → tab tidak tampil
-    return '<nav class="nav' + (S.pantau ? ' n5' : '') + '">' + b('beranda', 'home', 'Beranda') + b('jadwal', 'kal', 'Jadwal') + (S.pantau ? b('pantau', 'mon', 'Monitoring') : '') + b('riwayat', 'riw', 'Riwayat') + b('profil', 'user', 'Profil') + '</nav>';
+    const b = (k, arg, ic, t) => '<button data-go="' + k + '"' + (arg ? ' data-arg="' + arg + '"' : '') + ' class="' + (aktif === k ? 'on' : '') + '">' + I[ic] + '<span>' + t + '</span></button>';
+    return '<nav class="nav ' + (S.pantau ? 'n6' : 'n5') + '">' +
+      b('beranda', '', 'home', 'Beranda') +
+      b('scan', 'MASUK', 'masuk', 'Presensi') +
+      b('riwayat', '', 'riw', 'Riwayat') +
+      b('ajukan', 'IZIN', 'izin', 'Pengajuan') +
+      (S.pantau ? b('pantau', '', 'mon', 'Pantau') : '') +
+      b('profil', '', 'user', 'Profil') +
+      '</nav>';
   }
   app.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go, g.dataset.arg); } });
   function appbar(judul, kembali) { return '<div class="appbar"><button class="icon-btn" data-go="' + (kembali || 'beranda') + '" aria-label="Kembali">' + I.back + '</button><h2>' + esc(judul) + '</h2></div>'; }
@@ -120,7 +126,7 @@
   function viewLogin() {
     app.innerHTML = '<div class="login view" style="padding-bottom:0"><div class="head"><img src="' + esc(logo()) + '" alt="Logo Puskesmas"><h1>Presensi Digital</h1><p>' + esc(C.NAMA_INSTANSI) + ' · ' + esc(C.KABUPATEN) + '</p></div>' +
       '<form class="card" id="f-login" autocomplete="on"><h3 style="color:var(--navy);font-size:18px;margin-bottom:4px">Masuk</h3><p style="margin:0 0 16px;color:var(--muted);font-size:14px">Gunakan NIP/NIK dan kata sandi dari bagian kepegawaian.</p>' +
-      '<label class="f"><span>NIP / NIK</span><input class="inp" name="u" inputmode="numeric" autocomplete="username" maxlength="18" required value="' + esc(LS.get('dj_user') || '') + '" placeholder="18 digit NIP atau 16 digit NIK"></label>' +
+      '<label class="f"><span>NIP / NIK / Username</span><input class="inp" name="u" autocomplete="username" maxlength="32" required value="' + esc(LS.get('dj_user') || '') + '" placeholder="NIP, NIK, atau username"></label>' +
       '<label class="f"><span>Kata sandi</span><div class="pw"><input class="inp" name="p" type="password" autocomplete="current-password" required maxlength="64"><button type="button" id="tg-pw" aria-label="Tampilkan sandi">' + I.eye + '</button></div></label>' +
       '<button class="btn pri" id="b-login" type="submit">Masuk</button>' +
       '<p style="font-size:12.5px;color:var(--muted);margin:14px 0 0;display:flex;gap:8px"><span style="color:var(--hijau)">' + I.lock.replace('width="48" height="48"', 'width="18" height="18"') + '</span><span>Akun hanya dapat dipakai di <b>satu HP terdaftar</b>. Lokasi GPS dicatat setiap presensi.</span></p></form>' +
@@ -190,33 +196,113 @@
     else if (j.buka_masuk) ket += ' · dibuka ' + esc(j.buka_masuk.replace(':', '.'));
     return '<div class="jadwal-row"><div class="ico" style="background:' + (WARNA[j.kode] || '#0b5d3b') + '">' + esc(j.kode) + '</div><div class="t"><b>' + esc(j.nama) + '</b><span>' + ket + '</span></div>' + tag + '</div>';
   }
+  function bukaPapanPeringkat() {
+    const pen = (S.beranda && S.beranda.penilaian) || {};
+    const papan = pen.papan || [];
+    const bg = document.createElement('div');
+    bg.className = 'sheet-bg';
+    bg.innerHTML = '<div class="sheet"><div class="grab"></div>' +
+      '<h3>🏆 Peringkat Disiplin Bulan Ini</h3>' +
+      '<p>Level ' + (pen.level || 1) + ' · <b>' + esc(pen.gelar || 'Pemula Dara Juanti') + '</b> · ⭐ ' + (pen.poin || 0) + ' Poin · 🔥 Streak ' + (pen.streak || 0) + ' hari</p>' +
+      '<div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;color:#0369a1">' +
+      '<b>Cara Kumpulkan Poin:</b> Masuk Tepat Waktu <b>+20</b> · Pulang Normal <b>+10</b> · Bonus Streak Tepat Waktu <b>+5/hari</b></div>' +
+      (papan.length ? papan.map(x => '<div class="rank-row"><div class="rank-no">' + x.peringkat + '</div><div class="rank-info"><b>' + esc(x.nama) + '</b><small>' + esc(x.unit) + ' · ' + x.tepat_kali + '/' + x.hadir_kali + ' tepat waktu</small></div><div class="rank-pts">⭐ ' + x.poin + '</div></div>').join('') : '<p class="kosong">Belum ada data peringkat bulan ini.</p>') +
+      '<button class="btn pri" id="tutup-rank" style="margin-top:10px">Tutup</button></div>';
+    document.body.appendChild(bg);
+    bg.onclick = e => { if (e.target === bg || e.target.id === 'tutup-rank') bg.remove(); };
+  }
   function renderBeranda() {
     const r = S.beranda, p = r.profil, t = now();
     const contoh = /\(CONTOH\)/.test(p.nama);
     const nama = p.nama.replace(/\s*\(CONTOH\)/, '');
+    const pen = r.penilaian || { level: 1, gelar: 'Pemula Dara Juanti', poin: 0, xp: 0, xp_target: 500, xp_persen: 10, streak: 0, pekan_ini: [] };
+    const jad0 = (r.jadwal && r.jadwal[0]) || null;
+    const sudahMasuk = !!(jad0 && jad0.masuk);
+    const sudahPulang = !!(jad0 && jad0.pulang);
+    const aksiPresensi = (sudahMasuk && !sudahPulang) ? 'PULANG' : 'MASUK';
+    const judulPresensi = sudahMasuk && sudahPulang ? 'Presensi Masuk' : (aksiPresensi === 'PULANG' ? 'Presensi Pulang' : 'Presensi Masuk');
+    const subPresensi = sudahMasuk && sudahPulang ? 'Presensi Lengkap ✓' : (aksiPresensi === 'PULANG' ? 'Masuk ' + esc(jad0.masuk.replace(':', '.')) + ' · Tap pulang' : 'Pindai QR cepat');
+
     const lbr = r.hari_libur && r.jadwal.length ? '<div class="note info lbr"><span class="ni">' + I.kal + '</span><div>Hari ini <b>' + esc(r.hari_libur.nama) + '</b>. Anda tetap terjadwal dinas — presensi seperti biasa.</div></div>' : '';
-    const jad = lbr + (r.jadwal.length ? r.jadwal.map(kartuJadwal).join('') : '<div class="jadwal-row"><div class="ico" style="background:#94a3b8">L</div><div class="t"><b>' + esc(r.libur || 'Tidak ada jadwal') + '</b><span>Presensi tanpa jadwal ditandai LUAR JADWAL</span></div></div>');
     const notif = (r.notifikasi || []).map(n => '<div class="note ' + (n.status === 'DISETUJUI' ? 'ok' : 'bad') + '"><span class="ni">' + I.bell + '</span><div>Pengajuan <b>' + esc(n.jenis) + '</b> ' + esc(n.tgl) + ': <b>' + esc(n.status) + '</b>' + (n.catatan ? '<br><small style="color:var(--muted)">' + esc(n.catatan) + '</small>' : '') + '</div></div>').join('') +
       (r.menunggu ? '<div class="note info"><span class="ni">' + I.jam + '</span><div>' + r.menunggu + ' pengajuan Anda <b>menunggu persetujuan</b> admin.</div></div>' : '');
     const tk = r.tukar || { masuk: 0, daftar: [], hasil: [] };
-    const notifTukar = (tk.masuk ? '<button class="note tk-note" data-go="tukar"><span class="ni">⇄</span><div><b>' + tk.masuk + ' permintaan tukar shift</b> menunggu jawaban Anda' + (tk.daftar[0] ? '<br><small>' + esc(tk.daftar[0].dengan.nama) + ' · ' + esc(tglPendek(tk.daftar[0].tanggal)) + ': ' + esc(tk.daftar[0].saya_sebelum[0].kode) + ' → ' + esc(tk.daftar[0].saya_sesudah[0].kode) + '</small>' : '') + '</div><span class="tk-go">Jawab ›</span></button>' : '') +
-      (tk.hasil || []).map(x => '<div class="note ' + (x.status === 'DISETUJUI' ? 'ok' : 'bad') + '"><span class="ni">⇄</span><div>Tukar shift dengan <b>' + esc(x.dengan.nama) + '</b> ' + esc(tglPendek(x.tanggal)) + ': <b>' + esc((ST_TK[x.status] || [x.status])[0]) + '</b>' + (x.catatan ? '<br><small style="color:var(--muted)">' + esc(x.catatan) + '</small>' : '') + '</div></div>').join('');
-    const ak = r.akumulasi || {};
-    app.innerHTML = '<div class="view"><div class="hero"><div class="topbar"><img class="logo" src="' + esc(logo()) + '" alt="Logo"><div class="nm"><b>Presensi Dara Juanti</b><small>📍 ' + esc(namaLokasi()) + '</small></div><button class="avatar" data-go="profil" aria-label="Profil">' + esc(p.inisial) + '</button></div>' +
-      '<div class="greet"><small>' + salam(t) + '</small><h1>' + esc(nama) + (contoh ? ' <span class="tag contoh">CONTOH</span>' : '') + '</h1><div class="sub">' + esc(p.jabatan) + ' · ' + esc(p.unit) + '</div></div></div>' +
-      '<div class="wrap"><div class="card"><h3>' + I.kal.replace('<svg', '<svg width="16" height="16"') + ' Jadwal hari ini · ' + esc(r.tanggal) + '</h3>' + jad +
-      '<div class="clock"><div><div class="jam" id="jam">' + jamTeks(t) + '<small>:' + pad(wib(t).getUTCSeconds()) + '</small></div><div class="lbl">Waktu server · WIB</div></div><div id="area">' + areaHtml() + '</div></div></div>' +
-      '<div class="aksi">' +
-      '<button class="btn-aksi b-masuk" data-go="scan" data-arg="MASUK"><span class="bi">' + I.masuk + '</span><div><b>MASUK</b><span>Pindai QR name tag</span></div></button>' +
-      '<button class="btn-aksi b-pulang" data-go="scan" data-arg="PULANG"><span class="bi">' + I.pulang + '</span><div><b>PULANG</b><span>Setelah masuk</span></div></button>' +
-      '<button class="btn-aksi b-izin" data-go="ajukan" data-arg="IZIN"><span class="bi">' + I.izin + '</span><div><b>IZIN</b><span>' + (r.bukti_lebih_hari !== undefined ? 'Dokumen bila &gt; ' + esc(r.bukti_lebih_hari) + ' hari' : 'Unggah surat') + '</span></div></button>' +
-      '<button class="btn-aksi b-sakit" data-go="ajukan" data-arg="SAKIT"><span class="bi">' + I.sakit + '</span><div><b>SAKIT</b><span>' + (r.bukti_lebih_hari !== undefined ? 'Dokumen bila &gt; ' + esc(r.bukti_lebih_hari) + ' hari' : 'Unggah bukti') + '</span></div></button>' +
-      '<button class="btn-aksi b-tl" data-go="ajukan" data-arg="TL"><span class="bi">' + I.tl + '</span><div class="tx"><b>TUGAS LAPANGAN (TL)</b><span>Surat tugas · boleh di luar area</span></div></button>' +
-      '<button class="btn-aksi b-cuti" data-go="ajukan" data-arg="CUTI_TAHUNAN"><span class="bi">' + I.cuti + '</span><div class="tx"><b>AJUKAN CUTI</b><span>Tahunan · Besar · Melahirkan · dll (disetujui admin)</span></div></button>' +
-      (r.bisa_tukar ? '<button class="btn-aksi b-tukar" data-go="tukar"><span class="bi">⇄</span><div class="tx"><b>TUKAR SHIFT</b><span>Dengan rekan · disetujui rekan, tanpa admin</span></div>' + (tk.masuk ? '<em class="bdg">' + tk.masuk + '</em>' : '') + '</button>' : '') + '</div>' + notifTukar + notif +
-      '<div class="card"><h3>Akumulasi ' + BULAN[wib(t).getUTCMonth()] + '</h3><div class="mini-stat"><div><small>Total terlambat</small><b>' + esc(ak.t_teks || '0 menit') + '</b><small>' + (ak.t_kali || 0) + ' kali</small></div><div><small>Total pulang awal</small><b>' + esc(ak.pa_teks || '0 menit') + '</b><small>' + (ak.pa_kali || 0) + ' kali</small></div></div></div>' +
+    const notifTukar = (tk.masuk ? '<button class="note tk-note" data-go="tukar"><span class="ni">⇄</span><div><b>' + tk.masuk + ' permintaan tukar shift</b> menunggu jawaban Anda</div><span class="tk-go">Jawab ›</span></button>' : '');
+
+    const fotoSrc = p.foto_url ? (p.foto_url.startsWith('http') ? p.foto_url : (C.API_ORIGIN || '') + p.foto_url) : '';
+    const avatarHtml = fotoSrc ? '<img src="' + esc(fotoSrc) + '" alt="">' : esc(p.inisial);
+    const pekanHtml = (pen.pekan_ini && pen.pekan_ini.length)
+      ? pen.pekan_ini.map(d => '<div class="w-day ' + esc(d.status) + (d.aktif ? ' today' : '') + '"><small>' + esc(d.hari) + '</small><b>' + d.tgl + '</b><i></i></div>').join('')
+      : '';
+
+    app.innerHTML = '<div class="view">' +
+      '<div class="hero"><div class="hero-pat"></div>' +
+      '<div class="hero-row"><div class="hero-hi"><h1>Hi, ' + esc(nama) + (contoh ? ' <span class="tag contoh">CONTOH</span>' : '') + '</h1>' +
+      '<div class="sub"><span>🏥 ' + esc(p.unit || p.jabatan) + '</span><span>· 📍 ' + esc(namaLokasi()) + '</span></div></div>' +
+      '<button class="avatar" data-go="profil" aria-label="Profil">' + avatarHtml + '</button></div></div>' +
+
+      '<div class="wrap">' +
+      /* KARTU PENILAIAN & GAMIFIKASI DISIPLIN */
+      '<div class="gam-card" id="gam-card">' +
+      '<div class="gam-top"><div class="gam-brand"><img src="' + esc(logo()) + '" alt=""><span>PRESENSI DARA JUANTI</span></div>' +
+      '<span class="gam-sched"><i></i>' + (jad0 ? esc(jad0.nama) : 'Senin–Sabtu') + '</span></div>' +
+      '<div class="gam-mid">' +
+      '<div class="hex-badge"><div class="hex-inner"><b>' + (pen.level || 1) + '</b><span>★</span></div></div>' +
+      '<div class="gam-lv"><small>PERINGKAT DISIPLIN</small><b>Level ' + (pen.level || 1) + ' · ' + esc(pen.gelar || 'Pemula Dara Juanti') + '</b></div>' +
+      '<div class="gam-poin"><small>POIN DISIPLIN</small><b>⭐ ' + (pen.poin || 0) + '</b></div>' +
+      '</div>' +
+      '<div class="xp-bar"><div class="xp-fill" style="width:' + Math.min(100, pen.xp_persen || 10) + '%"></div></div>' +
+      '<div class="gam-foot"><span>' + (pen.xp || 0) + ' / ' + (pen.xp_target || 500) + ' XP</span>' +
+      '<span class="streak">🔥 Streak ' + (pen.streak || 0) + ' hari tepat waktu</span></div>' +
+      '</div>' +
+
+      /* TOMBOL SWITCH 1-KLIK PANEL ADMIN UNTUK KAPUS & KA. SUBBAG TATA USAHA */
+      (S.pantau ? '<button class="sso-adm-btn" id="btn-sso-adm"><span class="s-ico">🏛️</span><div><b>Masuk Panel Admin Langsung</b><span>Switch monitoring tanpa login ulang</span></div><span class="s-go">↗</span></button>' : '') +
+
+      /* 2 TOMBOL AKSI CEPAT PASTEL */
+      '<div class="pastel-row">' +
+      '<button class="pastel-btn rose" data-go="scan" data-arg="' + aksiPresensi + '"><span class="p-ico">' + (aksiPresensi === 'PULANG' ? I.pulang : I.masuk) + '</span><div><b>' + judulPresensi + '</b><span>' + subPresensi + '</span></div></button>' +
+      '<button class="pastel-btn amber" data-go="ajukan" data-arg="IZIN"><span class="p-ico">' + I.izin + '</span><div><b>Izin &amp; Cuti</b><span>Ajukan cepat</span></div></button>' +
+      '</div>' +
+
+      /* AKSES CEPAT 4 KOLOM */
+      '<div class="sec-row"><h3>Akses Cepat</h3><span class="sec-tag">🕒 ' + (jad0 ? esc(jad0.jam) : 'Senin–Sabtu') + '</span></div>' +
+      '<div class="quick-grid">' +
+      '<button class="quick-item" data-go="scan" data-arg="' + aksiPresensi + '"><span class="q-ico">' + I.masuk + '</span><span>Presensi</span></button>' +
+      '<button class="quick-item" data-go="riwayat"><span class="q-ico">' + I.riw + '</span><span>Riwayat</span></button>' +
+      '<button class="quick-item" data-go="ajukan" data-arg="IZIN"><span class="q-ico">' + I.cuti + '</span><span>Pengajuan</span></button>' +
+      (S.pantau
+        ? '<button class="quick-item" data-go="pantau"><span class="q-ico">' + I.mon + '</span><span>Pantau</span></button>'
+        : '<button class="quick-item" id="btn-peringkat"><span class="q-ico">' + I.kal + '</span><span>Peringkat</span></button>') +
+      '</div>' +
+
+      /* LAPORAN PEKAN INI */
+      (pekanHtml ? '<div class="week-card"><div class="week-head"><h3>Laporan Pekan Ini</h3><button data-go="riwayat">Lihat Bulanan →</button></div><div class="week-strip">' + pekanHtml + '</div></div>' : '') +
+
+      /* KARTU JAM LIVE WIB & STATUS AREA */
+      '<div class="clock-card"><div class="clock-top"><div><div class="clock-big" id="jam">' + jamTeks(t, true) + '</div>' +
+      '<div class="clock-sub">' + esc(r.tanggal) + (jad0 ? ' · ' + esc(jad0.jam) + ' WIB' : '') + '</div></div>' +
+      '<span class="wib-pill"><i></i>WIB</span></div>' +
+      '<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+      '<div id="area" style="flex:1">' + areaHtml() + '</div>' +
+      '<button class="btn-link" data-go="jadwal" style="font-size:12.5px">Jadwal ›</button></div></div>' +
+
+      lbr + notifTukar + notif +
+      (r.bisa_tukar ? '<div style="margin-bottom:14px"><button class="btn-aksi b-tukar" data-go="tukar" style="width:100%"><span class="bi">⇄</span><div class="tx"><b>TUKAR SHIFT</b><span>Dengan rekan · tanpa admin</span></div>' + (tk.masuk ? '<em class="bdg">' + tk.masuk + '</em>' : '') + '</button></div>' : '') +
       '</div></div>' + nav('beranda');
-    S.timers.push(setInterval(() => { const el = $('#jam'); if (el) { const x = now(); el.innerHTML = jamTeks(x) + '<small>:' + pad(wib(x).getUTCSeconds()) + '</small>'; } }, 1000));
+
+    const gc = $('#gam-card'); if (gc) gc.onclick = bukaPapanPeringkat;
+    const bp = $('#btn-peringkat'); if (bp) bp.onclick = bukaPapanPeringkat;
+    const bsso = $('#btn-sso-adm');
+    if (bsso) bsso.onclick = async () => {
+      bsso.disabled = true;
+      toast('Membuka Panel Admin…');
+      try {
+        const res = await api('admin.sso', {});
+        location.href = res.admin_url;
+      } catch (e) { bsso.disabled = false; toast(e.message, 'bad'); }
+    };
+    S.timers.push(setInterval(() => { const el = $('#jam'); if (el) { el.textContent = jamTeks(now(), true); } }, 1000));
     S.timers.push(setInterval(() => { if (document.visibilityState === 'visible') api('beranda', {}).then(r => { S.beranda = r; S.offset = r.waktu_server - Date.now(); }).catch(() => { }); }, 120000));
   }
   // ---------- SCAN QR (MASUK/PULANG) ----------

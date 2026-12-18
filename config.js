@@ -1,13 +1,13 @@
 /**
- * KONFIGURASI PWA PEGAWAI — ubah sesuai pemasangan.
- * API_URL: alamat Web App Apps Script (Deploy > Web app > URL yang berakhiran /exec).
+ * KONFIGURASI PWA PEGAWAI — UPTD Puskesmas Dara Juanti (Cloudflare Workers + D1 + R2).
+ * Link PWA tetap sama: https://bersamakita2020-max.github.io/presensi-darajuanti/
  */
 window.PRESENSI_CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbzLr5Le40iSUTNwAfKBVDA9j08toDqa_sMBvsOOF00Wne-lvHFnuRLQoskhK4_jThtpfw/exec',
+  API_URL: 'https://presensi-dara-juanti.anara-id.workers.dev/api/pwa',
+  API_ORIGIN: 'https://presensi-dara-juanti.anara-id.workers.dev',
   NAMA_APLIKASI: 'Presensi Dara Juanti',
   NAMA_INSTANSI: 'UPTD Puskesmas Dara Juanti',
   KABUPATEN: 'Kabupaten Sintang',
-  LOGO: 'assets/logo-puskesmas.png', // ganti berkas ini untuk mengganti logo di aplikasi pegawai
-  VERSI: '1.11.1'
-  // Notifikasi HP memakai Web Push standar; kunci dibuat otomatis di server — tidak perlu diisi apa pun di sini.
+  LOGO: 'assets/logo-puskesmas.png',
+  VERSI: '2.0.0'
 };
