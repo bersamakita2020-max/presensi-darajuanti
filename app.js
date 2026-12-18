@@ -1121,8 +1121,22 @@
   function perbaruiTombolPasang() { const b = $('#b-pasang'); if (b) b.style.display = terpasang() ? 'none' : ''; }
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.installEvt = e; perbaruiTombolPasang(); setTimeout(pushTawar, 300); });
   window.addEventListener('appinstalled', () => { S.installEvt = null; LS.set('dj_terpasang', '1'); const b = $('#pasang-tawar'); if (b) b.remove(); perbaruiTombolPasang(); toast('Aplikasi ditambahkan ke Layar Utama.', 'ok'); setTimeout(pushTawar, 800); });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.jenis === 'CEK') kbPeriksa(true); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') kbPeriksa(true); });
+  let swReloaded = false;
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', e => {
+      if (e.data && e.data.jenis === 'CEK') kbPeriksa(true);
+      if (e.data && e.data.jenis === 'SW_UPDATED' && !swReloaded) { swReloaded = true; location.reload(); }
+    });
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!swReloaded) { swReloaded = true; location.reload(); }
+    });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      kbPeriksa(true);
+      if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+    }
+  });
   window.addEventListener('hashchange', () => setTimeout(() => kbPeriksa(false), 800));
   setInterval(() => kbPeriksa(true), 60000);
   // ---------- mulai ----------
@@ -1135,7 +1149,9 @@
     if (S.token) { mulaiGps(); if (!location.hash || location.hash === '#/' || location.hash === '#/login') location.hash = '#/beranda'; else route(); }
     else { if (location.hash !== '#/login') location.hash = '#/login'; else route(); }
     setTimeout(() => kbPeriksa(true), 2500); // TAHAP 10
-    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { r.update().catch(() => {}); }).catch(() => { });
+    }
   }
   init();
 })();
