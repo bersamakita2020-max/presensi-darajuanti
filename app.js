@@ -303,7 +303,7 @@
       } catch (e) { bsso.disabled = false; toast(e.message, 'bad'); }
     };
     S.timers.push(setInterval(() => { const el = $('#jam'); if (el) { el.textContent = jamTeks(now(), true); } }, 1000));
-    S.timers.push(setInterval(() => { if (document.visibilityState === 'visible') api('beranda', {}).then(r => { S.beranda = r; S.offset = r.waktu_server - Date.now(); }).catch(() => { }); }, 120000));
+    S.timers.push(setInterval(() => { if (document.visibilityState === 'visible') api('beranda', {}).then(r => { S.beranda = r; S.offset = r.waktu_server - Date.now(); }).catch(() => { }); }, 600000));
   }
   // ---------- SCAN QR (MASUK/PULANG) ----------
   function viewScan(jenis) {
@@ -1138,7 +1138,8 @@
     }
   });
   window.addEventListener('hashchange', () => setTimeout(() => kbPeriksa(false), 800));
-  setInterval(() => kbPeriksa(true), 60000);
+  // Hemat kuota D1: tidak polling cek.status tiap 60 detik di latar belakang
+  setInterval(() => { if (document.visibilityState === 'visible') kbPeriksa(false); }, 600000);
   // ---------- mulai ----------
   window.addEventListener('offline', () => toast('Koneksi terputus. Presensi memerlukan internet.', 'bad', 4000));
   async function init() {
