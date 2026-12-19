@@ -259,10 +259,10 @@
       /* TOMBOL SWITCH 1-KLIK PANEL ADMIN UNTUK KAPUS & KA. SUBBAG TATA USAHA */
       (S.pantau ? '<button class="sso-adm-btn" id="btn-sso-adm"><span class="s-ico">🏛️</span><div><b>Masuk Panel Admin Langsung</b><span>Switch monitoring tanpa login ulang</span></div><span class="s-go">↗</span></button>' : '') +
 
-      /* 2 TOMBOL AKSI CEPAT PASTEL */
+      /* 2 TOMBOL AKSI CEPAT PASTEL: MASUK & PULANG SELALU TERPISAH (AMAN UNTUK SHIFT MALAM!) */
       '<div class="pastel-row">' +
-      '<button class="pastel-btn rose" data-go="scan" data-arg="' + aksiPresensi + '"><span class="p-ico">' + (aksiPresensi === 'PULANG' ? I.pulang : I.masuk) + '</span><div><b>' + judulPresensi + '</b><span>' + subPresensi + '</span></div></button>' +
-      '<button class="pastel-btn amber" data-go="ajukan" data-arg="IZIN"><span class="p-ico">' + I.izin + '</span><div><b>Izin &amp; Cuti</b><span>Ajukan cepat</span></div></button>' +
+      '<button class="pastel-btn rose" data-go="scan" data-arg="MASUK"><span class="p-ico">' + I.masuk + '</span><div><b>Presensi Masuk</b><span>' + (sudahMasuk ? 'Sudah ' + esc(jad0.masuk.replace(':', '.')) + ' ✓' : 'Pindai QR masuk') + '</span></div></button>' +
+      '<button class="pastel-btn sky" data-go="scan" data-arg="PULANG"><span class="p-ico">' + I.pulang + '</span><div><b>Presensi Pulang</b><span>' + (sudahPulang ? 'Sudah ' + esc(jad0.pulang.replace(':', '.')) + ' ✓' : (jad0 && jad0.lintas_hari ? 'Pulang shift malam' : 'Pindai QR pulang')) + '</span></div></button>' +
       '</div>' +
 
       /* AKSES CEPAT 4 KOLOM */
