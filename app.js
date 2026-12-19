@@ -265,15 +265,14 @@
       '<button class="pastel-btn sky" data-go="scan" data-arg="PULANG"><span class="p-ico">' + I.pulang + '</span><div><b>Presensi Pulang</b><span>' + (sudahPulang ? 'Sudah ' + esc(jad0.pulang.replace(':', '.')) + ' ✓' : (jad0 && jad0.lintas_hari ? 'Pulang shift malam' : 'Pindai QR pulang')) + '</span></div></button>' +
       '</div>' +
 
-      /* AKSES CEPAT 4 KOLOM */
-      '<div class="sec-row"><h3>Akses Cepat</h3><span class="sec-tag">🕒 ' + (jad0 ? esc(jad0.jam) : 'Senin–Sabtu') + '</span></div>' +
+      /* AKSES CEPAT 3 KOLOM (TANPA DUPLIKASI TOMBOL PRESENSI) */
+      '<div class="sec-row"><div><h3>Akses Cepat</h3><p class="sec-desc">Pintasan menu pendukung di luar presensi masuk & pulang</p></div><span class="sec-tag">🕒 ' + (jad0 ? esc(jad0.jam) : 'Senin–Sabtu') + '</span></div>' +
       '<div class="quick-grid">' +
-      '<button class="quick-item" data-go="scan" data-arg="' + aksiPresensi + '"><span class="q-ico">' + I.masuk + '</span><span>Presensi</span></button>' +
-      '<button class="quick-item" data-go="riwayat"><span class="q-ico">' + I.riw + '</span><span>Riwayat</span></button>' +
-      '<button class="quick-item" data-go="ajukan" data-arg="IZIN"><span class="q-ico">' + I.cuti + '</span><span>Pengajuan</span></button>' +
+      '<button class="quick-item" data-go="riwayat"><span class="q-ico">' + I.riw + '</span><b>Riwayat</b><small>Rekap hadir & telat</small></button>' +
+      '<button class="quick-item" data-go="ajukan" data-arg="IZIN"><span class="q-ico">' + I.cuti + '</span><b>Pengajuan</b><small>Izin, cuti & sakit</small></button>' +
       (S.pantau
-        ? '<button class="quick-item" data-go="pantau"><span class="q-ico">' + I.mon + '</span><span>Pantau</span></button>'
-        : '<button class="quick-item" id="btn-peringkat"><span class="q-ico">' + I.kal + '</span><span>Peringkat</span></button>') +
+        ? '<button class="quick-item" data-go="pantau"><span class="q-ico">' + I.mon + '</span><b>Pantau</b><small>Monitoring pegawai</small></button>'
+        : '<button class="quick-item" id="btn-peringkat"><span class="q-ico">' + I.kal + '</span><b>Peringkat</b><small>Skor disiplin tim</small></button>') +
       '</div>' +
 
       /* LAPORAN PEKAN INI */
