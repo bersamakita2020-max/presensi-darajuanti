@@ -602,10 +602,11 @@
   function jdBg(k) { return JAD_BG[k] || '#e0f7fa'; }
 
   async function viewJadwal(bulanArg) {
-    const t = wib(now());
+    const t = wib(Number.isFinite(now()) ? now() : Date.now());
     const hariIni = t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate());
     const blnIni = hariIni.slice(0, 7);
-    const bulan = bulanArg || S.blnJadwal || blnIni;
+    const validBln = (v) => (typeof v === 'string' && /^\d{4}-\d{2}$/.test(v)) ? v : '';
+    const bulan = validBln(bulanArg) || validBln(S.blnJadwal) || blnIni;
     S.blnJadwal = bulan;
     if (!S.jdMode) S.jdMode = 'kal';
     if (!S.jdFilter) S.jdFilter = 'SEMUA';
