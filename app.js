@@ -265,14 +265,15 @@
       '<button class="pastel-btn sky" data-go="scan" data-arg="PULANG"><span class="p-ico">' + I.pulang + '</span><div><b>Presensi Pulang</b><span>' + (sudahPulang ? 'Sudah ' + esc(jad0.pulang.replace(':', '.')) + ' ✓' : (jad0 && jad0.lintas_hari ? 'Pulang shift malam' : 'Pindai QR pulang')) + '</span></div></button>' +
       '</div>' +
 
-      /* AKSES CEPAT 3 KOLOM (TANPA DUPLIKASI TOMBOL PRESENSI) */
+      /* AKSES CEPAT 2x2 (TANPA DUPLIKASI PRESENSI, LANGSUNG AKSES JADWAL) */
       '<div class="sec-row"><div><h3>Akses Cepat</h3><p class="sec-desc">Pintasan menu pendukung di luar presensi masuk & pulang</p></div><span class="sec-tag">🕒 ' + (jad0 ? esc(jad0.jam) : 'Senin–Sabtu') + '</span></div>' +
-      '<div class="quick-grid">' +
-      '<button class="quick-item" data-go="riwayat"><span class="q-ico">' + I.riw + '</span><b>Riwayat</b><small>Rekap hadir & telat</small></button>' +
-      '<button class="quick-item" data-go="ajukan" data-arg="IZIN"><span class="q-ico">' + I.cuti + '</span><b>Pengajuan</b><small>Izin, cuti & sakit</small></button>' +
+      '<div class="quick-grid qg-2">' +
+      '<button class="quick-item qi-row" data-go="jadwal"><span class="q-ico qi-teal">' + I.kal + '</span><div><b>Jadwal Saya</b><small>Shift, jam & libur bulanan</small></div></button>' +
+      '<button class="quick-item qi-row" data-go="riwayat"><span class="q-ico qi-blue">' + I.riw + '</span><div><b>Riwayat</b><small>Rekap hadir & keterlambatan</small></div></button>' +
+      '<button class="quick-item qi-row" data-go="ajukan" data-arg="IZIN"><span class="q-ico qi-amber">' + I.cuti + '</span><div><b>Pengajuan</b><small>Izin, cuti & surat sakit</small></div></button>' +
       (S.pantau
-        ? '<button class="quick-item" data-go="pantau"><span class="q-ico">' + I.mon + '</span><b>Pantau</b><small>Monitoring pegawai</small></button>'
-        : '<button class="quick-item" id="btn-peringkat"><span class="q-ico">' + I.kal + '</span><b>Peringkat</b><small>Skor disiplin tim</small></button>') +
+        ? '<button class="quick-item qi-row" data-go="pantau"><span class="q-ico qi-purple">' + I.mon + '</span><div><b>Pantau</b><small>Monitoring kehadiran tim</small></div></button>'
+        : '<button class="quick-item qi-row" id="btn-peringkat"><span class="q-ico qi-gold">' + I.kal + '</span><div><b>Peringkat</b><small>Skor disiplin & level</small></div></button>') +
       '</div>' +
 
       /* LAPORAN PEKAN INI */
@@ -594,23 +595,187 @@
       }
     };
   }
-  // ---------- JADWAL ----------
+  // ---------- JADWAL SAYA (INTERAKTIF KALENDER & DAFTAR, MOBILE-FIRST) ----------
+  const JAD_WARNA = { P: '#0284c7', S: '#d97706', M: '#4f46e5', R: '#0f766e', L: '#94a3b8', LN: '#e11d48', C: '#7c3aed' };
+  const JAD_BG = { P: '#e0f2fe', S: '#fef3c7', M: '#e0e7ff', R: '#ccfbf1', L: '#f1f5f9', LN: '#ffe4e6', C: '#ede9fe' };
+  function jdCol(k, custom) { return custom || JAD_WARNA[k] || WARNA[k] || '#0891b2'; }
+  function jdBg(k) { return JAD_BG[k] || '#e0f7fa'; }
+
   async function viewJadwal(bulanArg) {
-    const t = wib(now()), bulan = bulanArg || S.blnJadwal || (t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1));
+    const t = wib(now());
+    const hariIni = t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate());
+    const blnIni = hariIni.slice(0, 7);
+    const bulan = bulanArg || S.blnJadwal || blnIni;
     S.blnJadwal = bulan;
-    app.innerHTML = '<div class="view">' + appbarBulan('Jadwal Saya', bulan, 'jadwal') + '<div class="pad" id="isi"><div class="loading"><span class="spin d"></span></div></div></div>' + nav('jadwal');
+    if (!S.jdMode) S.jdMode = 'kal';
+    if (!S.jdFilter) S.jdFilter = 'SEMUA';
+
+    app.innerHTML = '<div class="view">' + appbarBulan('Jadwal Saya', bulan, 'jadwal') + '<div class="pad" id="isi"><div class="loading"><span class="spin d"></span></div></div></div>' + nav('beranda');
     pasangBulan(viewJadwal);
     try {
       const r = await api('jadwal', { bulan });
-      const hariIni = t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate());
-      $('#isi').innerHTML = (r.terbit ? '' : '<div class="note info"><span class="ni">' + I.kal + '</span><div>Jadwal shift bulan ini <b>belum dipublikasikan</b> admin.</div></div>') +
-        (S.beranda && S.beranda.bisa_tukar === false ? '' : '<button class="btn sec" data-go="tukar" style="margin-bottom:12px">⇄ Tukar shift dengan rekan</button>') +
-        r.hari.map(h => '<div class="list-item ' + (h.tanggal === hariIni ? 'today' : '') + (h.libur ? ' libur' : '') + '"><div class="d"><b>' + (+h.tanggal.slice(8)) + '</b><small>' + esc(h.hari.slice(0, 3)) + '</small></div><div class="m">' +
-          (h.libur && h.shift.length ? '<span class="lbr-mark">🎌 ' + esc(h.libur) + ' — tetap dinas sesuai jadwal</span>' : '') +
-          (h.shift.length ? h.shift.map(s => '<b>' + esc(s.nama) + '</b><span>' + esc(s.jam) + '</span>').join('<br>') : '<b style="color:var(--muted)">' + esc(h.raw === 'C' ? 'Cuti' : h.ket || (h.raw === 'L' || h.raw === 'LN' ? 'Libur' : '—')) + '</b>') + (h.tukar ? '<span class="tk-mark">⇄ tukar dengan ' + esc(h.tukar.dengan) + ' (' + esc(h.tukar.sebelum) + ' → ' + esc(h.tukar.sesudah) + ')</span>' : '') + '</div>' +
-          (h.shift.length ? h.shift.map(s => '<span class="kode" style="background:' + (WARNA[s.kode] || '#0b5d3b') + '">' + esc(s.kode) + '</span>').join('') : '<span class="kode" style="background:' + (h.raw === 'C' ? WARNA.C : '#cbd5e1') + '">' + esc(h.raw === 'C' ? 'C' : 'L') + '</span>') + '</div>').join('');
-      const el = document.querySelector('.list-item.today'); if (el) el.scrollIntoView({ block: 'center' });
-    } catch (e) { $('#isi').innerHTML = '<p>' + esc(e.message) + '</p>'; }
+      const hariList = r.hari || [];
+      const rg = r.ringkasan || { total_dinas: 0, libur: 0, cuti: 0, tukar: 0, per_shift: {} };
+      const byTgl = new Map(hariList.map(h => [h.tanggal, h]));
+      let pilihTgl = byTgl.has(hariIni) ? hariIni : (hariList[0] ? hariList[0].tanggal : hariIni);
+
+      const renderDetail = (tgl) => {
+        const h = byTgl.get(tgl);
+        if (!h) return '';
+        const [yy, mm, dd] = h.tanggal.split('-').map(Number);
+        const tglPanjang = (h.hari || '') + ', ' + dd + ' ' + BULAN[mm - 1] + ' ' + yy;
+        const isToday = h.tanggal === hariIni;
+        const shArr = h.shift || [];
+        const prs = h.presensi;
+
+        const shHtml = shArr.length
+          ? shArr.map(s =>
+              '<div class="jd-det-sh" style="--sc:' + esc(jdCol(s.kode, s.warna)) + ';--sb:' + esc(jdBg(s.kode)) + '">' +
+              '<span class="jd-badge">' + esc(s.kode) + '</span>' +
+              '<div class="jd-det-info"><b>' + esc(s.nama) + (s.lintas_hari ? ' <em>Lintas Hari</em>' : '') + '</b>' +
+              '<span>🕒 ' + esc(s.jam || 'Sesuai jadwal') + ' WIB</span></div></div>'
+            ).join('')
+          : '<div class="jd-det-sh" style="--sc:' + esc(jdCol(h.raw || 'L')) + ';--sb:' + esc(jdBg(h.raw || 'L')) + '">' +
+            '<span class="jd-badge">' + esc(h.raw === 'C' ? 'C' : (h.libur ? 'LN' : 'L')) + '</span>' +
+            '<div class="jd-det-info"><b>' + esc(h.nama || 'Libur') + '</b><span>Tidak ada jadwal dinas</span></div></div>';
+
+        const lbrHtml = h.libur
+          ? '<div class="jd-pill lbr">🎌 Hari Libur: <b>' + esc(h.libur) + '</b>' + (shArr.length ? ' (tetap dinas sesuai jadwal)' : '') + '</div>'
+          : '';
+        const tkrHtml = h.tukar
+          ? '<div class="jd-pill tkr">⇄ Tukar shift dengan <b>' + esc(h.tukar.dengan) + '</b> (' + esc(h.tukar.sebelum) + ' → ' + esc(h.tukar.sesudah) + ')</div>'
+          : '';
+        const prsHtml = prs
+          ? '<div class="jd-prs"><div><small>Masuk</small><b class="' + (prs.status_masuk === 'TERLAMBAT' ? 'warn' : 'ok') + '">' + (prs.masuk ? esc(prs.masuk.replace(':', '.')) + ' WIB' : '—') + '</b></div>' +
+            '<div><small>Pulang</small><b class="' + (prs.status_pulang === 'PULANG_AWAL' ? 'warn' : 'ok') + '">' + (prs.pulang ? esc(prs.pulang.replace(':', '.')) + ' WIB' : '—') + '</b></div>' +
+            '<div><small>Status</small><b>' + (prs.masuk && prs.pulang ? '✓ Lengkap' : (prs.masuk ? 'Sedang dinas' : '—')) + '</b></div></div>'
+          : (shArr.length && h.tanggal < hariIni ? '<div class="jd-pill muted">Belum ada catatan presensi pada tanggal ini</div>' : '');
+
+        return '<div class="jd-det-card">' +
+          '<div class="jd-det-head"><div><small>' + (isToday ? 'HARI INI' : 'DETAIL JADWAL') + '</small><h4>' + esc(tglPanjang) + '</h4></div>' +
+          (isToday ? '<span class="jd-today-tag">Aktif</span>' : '') + '</div>' +
+          shHtml + lbrHtml + tkrHtml + prsHtml +
+          (r.bisa_tukar && h.tanggal >= hariIni ? '<button class="jd-tukar-btn" data-go="tukar">⇄ Ajukan Tukar Shift dengan Rekan</button>' : '') +
+          '</div>';
+      };
+
+      const renderBody = () => {
+        const ps = rg.per_shift || {};
+        const shiftBreakdown = Object.keys(ps).map(k =>
+          '<span class="jd-chip" style="background:' + esc(jdBg(k)) + ';color:' + esc(jdCol(k)) + '"><b>' + esc(k) + '</b> ' + ps[k] + 'x</span>'
+        ).join('');
+
+        const bannerBelum = r.terbit ? '' : '<div class="note info"><span class="ni">' + I.kal + '</span><div>Jadwal shift bulan ini <b>belum dipublikasikan</b> admin.</div></div>';
+
+        const summaryHtml =
+          '<div class="jd-sum-card">' +
+          '<div class="jd-sum-top"><span class="jd-grup-pill">' + (r.grup_jadwal === 'SHIFT' ? '🏥 Pegawai Shift' : '🗓️ Pegawai Reguler') + '</span>' +
+          (bulan !== blnIni ? '<button class="jd-jump-btn" id="jd-now">Ke Bulan Ini</button>' : '<span class="jd-sum-sub">Ringkasan bulan ini</span>') + '</div>' +
+          '<div class="jd-kpi-grid">' +
+          '<div class="jd-kpi"><b>' + (rg.total_dinas || 0) + '</b><small>Hari Dinas</small></div>' +
+          '<div class="jd-kpi"><b>' + (rg.libur || 0) + '</b><small>Libur</small></div>' +
+          '<div class="jd-kpi"><b>' + (rg.cuti || 0) + '</b><small>Cuti</small></div>' +
+          '<div class="jd-kpi"><b>' + (rg.tukar || 0) + '</b><small>Tukar</small></div>' +
+          '</div>' +
+          (shiftBreakdown ? '<div class="jd-chips">' + shiftBreakdown + '</div>' : '') +
+          '</div>';
+
+        const switchHtml =
+          '<div class="jd-toolbar">' +
+          '<div class="jd-seg">' +
+          '<button class="' + (S.jdMode === 'kal' ? 'on' : '') + '" data-jdm="kal">📅 Kalender</button>' +
+          '<button class="' + (S.jdMode === 'list' ? 'on' : '') + '" data-jdm="list">📋 Daftar</button>' +
+          '</div>' +
+          (r.bisa_tukar ? '<button class="jd-tkr-mini" data-go="tukar">⇄ Tukar</button>' : '') +
+          '</div>';
+
+        let mainHtml = '';
+        if (S.jdMode === 'kal') {
+          const firstDow = hariList[0] ? hariList[0].dow : 1; // 1=Sen .. 7=Min
+          const blanks = Array(Math.max(0, firstDow - 1)).fill('<div class="jd-cell empty"></div>').join('');
+          const cells = hariList.map(h => {
+            const s0 = (h.shift || [])[0];
+            const k = s0 ? s0.kode : (h.raw === 'C' ? 'C' : (h.libur ? 'LN' : (h.raw === 'L' || h.dow === 7 ? 'L' : '')));
+            const isT = h.tanggal === hariIni;
+            const isSel = h.tanggal === pilihTgl;
+            const hasPrs = h.presensi && h.presensi.masuk;
+            return '<button class="jd-cell' + (isT ? ' today' : '') + (isSel ? ' sel' : '') + (h.dow === 7 || h.libur ? ' sun' : '') + '" data-tgl="' + esc(h.tanggal) + '">' +
+              '<span class="jd-d">' + h.hari_ke + '</span>' +
+              (k ? '<span class="jd-k" style="background:' + esc(jdBg(k)) + ';color:' + esc(jdCol(k, s0 && s0.warna)) + '">' + esc(k) + '</span>' : '<span class="jd-k empty-k">–</span>') +
+              '<span class="jd-dots">' +
+              (hasPrs ? '<i class="dot-ok" title="Sudah presensi"></i>' : '') +
+              (h.tukar ? '<i class="dot-tk" title="Tukar shift"></i>' : '') +
+              (h.libur ? '<i class="dot-lb" title="Libur nasional"></i>' : '') +
+              '</span></button>';
+          }).join('');
+
+          mainHtml =
+            '<div class="jd-cal-card">' +
+            '<div class="jd-dow"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span class="sun">Min</span></div>' +
+            '<div class="jd-grid">' + blanks + cells + '</div>' +
+            '<div class="jd-dot-leg"><span><i class="dot-ok"></i>Hadir</span><span><i class="dot-tk"></i>Tukar</span><span><i class="dot-lb"></i>Libur Nasional</span></div>' +
+            '</div>' +
+            '<div id="jd-det">' + renderDetail(pilihTgl) + '</div>';
+        } else {
+          const fil = S.jdFilter;
+          const filtered = hariList.filter(h => {
+            if (fil === 'DINAS') return (h.shift || []).length > 0;
+            if (fil === 'LIBUR') return !(h.shift || []).length || Boolean(h.libur);
+            if (fil === 'TUKAR') return Boolean(h.tukar);
+            return true;
+          });
+          const fBar = '<div class="jd-fbar">' +
+            [['SEMUA', 'Semua'], ['DINAS', 'Dinas'], ['LIBUR', 'Libur'], ['TUKAR', 'Tukar']].map(([k, lb]) =>
+              '<button class="' + (fil === k ? 'on' : '') + '" data-jdf="' + k + '">' + lb + '</button>'
+            ).join('') + '</div>';
+
+          mainHtml = fBar + (filtered.length ? filtered.map(h => {
+            const s0 = (h.shift || [])[0];
+            const k = s0 ? s0.kode : (h.raw === 'C' ? 'C' : (h.libur ? 'LN' : 'L'));
+            const col = jdCol(k, s0 && s0.warna);
+            const prs = h.presensi;
+            return '<div class="list-item jd-li' + (h.tanggal === hariIni ? ' today' : '') + (h.libur ? ' libur' : '') + '" style="border-left:4px solid ' + esc(col) + '">' +
+              '<div class="d"><b>' + h.hari_ke + '</b><small>' + esc((h.hari || '').slice(0, 3)) + '</small></div>' +
+              '<div class="m">' +
+              (h.libur && (h.shift || []).length ? '<span class="lbr-mark">🎌 ' + esc(h.libur) + ' — tetap dinas</span>' : '') +
+              ((h.shift || []).length
+                ? h.shift.map(s => '<b>' + esc(s.nama) + (s.lintas_hari ? ' <small class="jd-lh">Lintas Hari</small>' : '') + '</b><span>🕒 ' + esc(s.jam) + ' WIB</span>').join('<br>')
+                : '<b style="color:var(--muted)">' + esc(h.nama || 'Libur') + '</b>') +
+              (h.tukar ? '<span class="tk-mark">⇄ Tukar dgn ' + esc(h.tukar.dengan) + ' (' + esc(h.tukar.sebelum) + ' → ' + esc(h.tukar.sesudah) + ')</span>' : '') +
+              (prs && prs.masuk ? '<span class="jd-li-prs">✓ Masuk ' + esc(prs.masuk.replace(':', '.')) + (prs.pulang ? ' · Pulang ' + esc(prs.pulang.replace(':', '.')) : '') + '</span>' : '') +
+              '</div>' +
+              '<span class="kode" style="background:' + esc(col) + '">' + esc(k) + '</span></div>';
+          }).join('') : '<div class="empty">Tidak ada jadwal pada filter ini.</div>');
+        }
+
+        const legItems = (r.shifts || []).map(s =>
+          '<div class="jd-leg-item"><span class="jd-k" style="background:' + esc(jdBg(s.kode)) + ';color:' + esc(jdCol(s.kode, s.warna)) + '">' + esc(s.kode) + '</span><div><b>' + esc(s.nama) + '</b><small>' + esc(s.jam_masuk) + '–' + esc(s.jam_pulang) + ' WIB</small></div></div>'
+        ).join('') +
+          '<div class="jd-leg-item"><span class="jd-k" style="background:#f1f5f9;color:#64748b">L</span><div><b>Libur</b><small>Tidak bertugas</small></div></div>' +
+          '<div class="jd-leg-item"><span class="jd-k" style="background:#ede9fe;color:#7c3aed">C</span><div><b>Cuti</b><small>Izin / cuti resmi</small></div></div>';
+
+        const legHtml = '<details class="jd-leg-box"><summary>ℹ️ Keterangan Kode Shift & Jam Kerja</summary><div class="jd-leg-grid">' + legItems + '</div></details>';
+
+        $('#isi').innerHTML = bannerBelum + summaryHtml + switchHtml + mainHtml + legHtml;
+
+        $$('[data-jdm]').forEach(b => b.onclick = () => { S.jdMode = b.dataset.jdm; renderBody(); });
+        $$('[data-jdf]').forEach(b => b.onclick = () => { S.jdFilter = b.dataset.jdf; renderBody(); });
+        $$('.jd-cell[data-tgl]').forEach(c => c.onclick = () => {
+          pilihTgl = c.dataset.tgl;
+          $$('.jd-cell.sel').forEach(x => x.classList.remove('sel'));
+          c.classList.add('sel');
+          const dEl = $('#jd-det');
+          if (dEl) dEl.innerHTML = renderDetail(pilihTgl);
+        });
+        const jn = $('#jd-now'); if (jn) jn.onclick = () => viewJadwal(blnIni);
+        if (S.jdMode === 'list') {
+          const el = document.querySelector('.jd-li.today');
+          if (el) el.scrollIntoView({ block: 'center' });
+        }
+      };
+
+      renderBody();
+    } catch (e) { $('#isi').innerHTML = '<div class="note bad"><span class="ni">!</span><div>' + esc(e.message) + '</div></div>'; }
   }
   function appbarBulan(judul, bulan, k) { const [y, m] = bulan.split('-').map(Number); return '<div class="appbar"><h2 style="padding-left:6px">' + judul + '</h2><button class="icon-btn" id="b-prev" aria-label="Bulan sebelumnya">' + I.back + '</button><b style="min-width:112px;text-align:center;font-size:14px">' + BULAN[m - 1] + ' ' + y + '</b><button class="icon-btn" id="b-next" aria-label="Bulan berikutnya" style="transform:rotate(180deg)">' + I.back + '</button></div>'; }
   function pasangBulan(fn) {

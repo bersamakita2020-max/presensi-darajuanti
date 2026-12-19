@@ -357,6 +357,84 @@ textarea.inp{min-height:92px;resize:vertical}
 .rank-info{flex:1;min-width:0}.rank-info b{display:block;font-size:13.5px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rank-info small{font-size:11.5px;color:#64748b}
 .rank-pts{font-weight:800;color:#d97706;font-size:13.5px;white-space:nowrap}
 
+.quick-grid.qg-2{grid-template-columns:1fr 1fr;gap:10px}
+.quick-item.qi-row{flex-direction:row;align-items:center;text-align:left;padding:12px;gap:10px}
+.quick-item.qi-row .q-ico{width:40px;height:40px;margin-bottom:0;flex:none}
+.quick-item.qi-row b{display:block;font-size:13px}
+.quick-item.qi-row small{display:block;font-size:11px;margin-top:1px}
+.q-ico.qi-teal{background:#e6f7f9;color:#0891b2}
+.q-ico.qi-blue{background:#e0f2fe;color:#0284c7}
+.q-ico.qi-amber{background:#fef3c7;color:#d97706}
+.q-ico.qi-purple{background:#ede9fe;color:#7c3aed}
+.q-ico.qi-gold{background:#fef9c3;color:#ca8a04}
+
+/* ---------- JADWAL SAYA INTERAKTIF (KALENDER & DAFTAR MOBILE-FIRST) ---------- */
+.jd-sum-card{background:linear-gradient(135deg,#ffffff,#f0fdfa);border:1px solid #ccebf0;border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(8,145,178,.08)}
+.jd-sum-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.jd-grup-pill{font-size:11.5px;font-weight:800;color:#0f766e;background:#ccfbf1;padding:4px 10px;border-radius:99px}
+.jd-sum-sub{font-size:11.5px;color:#64748b;font-weight:600}
+.jd-jump-btn{font-size:11.5px;font-weight:800;color:#0891b2;background:#e0f2fe;padding:5px 11px;border-radius:99px}
+.jd-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.jd-kpi{background:#fff;border:1px solid #e2f1f5;border-radius:14px;padding:9px 4px;text-align:center}
+.jd-kpi b{display:block;font-size:19px;font-weight:900;color:#0f2942;line-height:1.1}
+.jd-kpi small{display:block;font-size:10.5px;font-weight:700;color:#64748b;margin-top:2px}
+.jd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed #d5ebf0}
+.jd-chip{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:4px}
+.jd-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.jd-seg{flex:1;display:grid;grid-template-columns:1fr 1fr;background:#e6f0f4;border-radius:14px;padding:4px;gap:4px}
+.jd-seg button{padding:9px 8px;border-radius:11px;font-size:12.5px;font-weight:800;color:#475569;transition:all .15s}
+.jd-seg button.on{background:#fff;color:#0891b2;box-shadow:0 3px 10px rgba(8,145,178,.15)}
+.jd-tkr-mini{padding:10px 13px;border-radius:14px;background:linear-gradient(135deg,#0891b2,#0f766e);color:#fff;font-size:12.5px;font-weight:800;white-space:nowrap;box-shadow:0 4px 12px rgba(8,145,178,.22)}
+.jd-cal-card{background:#fff;border:1px solid #e5f1f5;border-radius:20px;padding:12px 10px 10px;box-shadow:0 6px 18px rgba(15,23,42,.05);margin-bottom:12px}
+.jd-dow{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-bottom:6px}
+.jd-dow span{font-size:11px;font-weight:800;color:#64748b;padding:4px 0}
+.jd-dow span.sun{color:#e11d48}
+.jd-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.jd-cell{background:#f8fbfd;border:1.5px solid transparent;border-radius:12px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px;transition:transform .1s,border-color .15s}
+.jd-cell:active{transform:scale(.94)}
+.jd-cell.empty{background:transparent;pointer-events:none}
+.jd-cell .jd-d{font-size:12px;font-weight:800;color:#1e293b;line-height:1}
+.jd-cell.sun .jd-d{color:#e11d48}
+.jd-cell.today{background:#ecfeff;border-color:#06b6d4}
+.jd-cell.today .jd-d{color:#0891b2}
+.jd-cell.sel{border-color:#0f2942;box-shadow:0 4px 12px rgba(15,41,66,.16);background:#fff}
+.jd-k{font-size:10.5px;font-weight:900;min-width:24px;padding:2px 5px;border-radius:7px;text-align:center;line-height:1.15}
+.jd-k.empty-k{background:transparent;color:#cbd5e1}
+.jd-dots{display:flex;gap:3px;height:5px;align-items:center}
+.jd-dots i,.jd-dot-leg i{width:5px;height:5px;border-radius:50%;display:inline-block}
+.dot-ok{background:#10b981}.dot-tk{background:#7c3aed}.dot-lb{background:#e11d48}
+.jd-dot-leg{display:flex;justify-content:center;gap:14px;margin-top:10px;padding-top:8px;border-top:1px solid #eef5f8;font-size:11px;font-weight:600;color:#64748b}
+.jd-dot-leg span{display:inline-flex;align-items:center;gap:5px}
+.jd-det-card{background:#fff;border:1px solid #d9eff4;border-radius:20px;padding:14px;box-shadow:0 8px 22px rgba(8,145,178,.09);margin-bottom:12px}
+.jd-det-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.jd-det-head small{display:block;font-size:10px;font-weight:800;letter-spacing:.6px;color:#0891b2;text-transform:uppercase}
+.jd-det-head h4{margin:2px 0 0;font-size:15.5px;font-weight:800;color:#0f2942}
+.jd-today-tag{font-size:11px;font-weight:800;background:#dcfce7;color:#15803d;padding:4px 10px;border-radius:99px}
+.jd-det-sh{display:flex;align-items:center;gap:11px;background:var(--sb,#f0fdfa);border:1px solid rgba(0,0,0,.05);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.jd-badge{width:38px;height:38px;border-radius:12px;background:var(--sc,#0891b2);color:#fff;font-weight:900;font-size:15px;display:grid;place-items:center;flex:none}
+.jd-det-info b{display:block;font-size:14px;color:#0f172a}
+.jd-det-info b em{font-style:normal;font-size:10px;font-weight:800;background:#4f46e5;color:#fff;padding:2px 6px;border-radius:6px;margin-left:5px;vertical-align:middle}
+.jd-det-info span{display:block;font-size:12.5px;color:#475569;margin-top:2px;font-weight:600}
+.jd-pill{font-size:12px;font-weight:600;border-radius:12px;padding:8px 11px;margin-top:6px;line-height:1.35}
+.jd-pill.lbr{background:#fff1f2;color:#be123c;border:1px solid #fecdd3}
+.jd-pill.tkr{background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe}
+.jd-pill.muted{background:#f8fafc;color:#64748b;border:1px solid #e2e8f0}
+.jd-prs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;background:#f8fbfd;border:1px solid #e5f1f5;border-radius:14px;padding:9px 8px;text-align:center}
+.jd-prs small{display:block;font-size:10.5px;color:#64748b;font-weight:600}
+.jd-prs b{display:block;font-size:12.5px;color:#0f2942;margin-top:2px}
+.jd-prs b.ok{color:#059669}.jd-prs b.warn{color:#d97706}
+.jd-tukar-btn{width:100%;margin-top:10px;padding:11px;border-radius:13px;background:#f0fdfa;border:1px solid #99f6e4;color:#0f766e;font-size:13px;font-weight:800}
+.jd-fbar{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.jd-fbar button{flex:none;padding:7px 14px;border-radius:99px;background:#e6f0f4;color:#475569;font-size:12px;font-weight:800}
+.jd-fbar button.on{background:#0891b2;color:#fff}
+.jd-lh{font-size:10px;font-weight:800;background:#e0e7ff;color:#4338ca;padding:1px 6px;border-radius:6px;margin-left:4px}
+.jd-li-prs{display:block;font-size:11.5px;font-weight:700;color:#059669;margin-top:3px}
+.jd-leg-box{background:#fff;border:1px solid #e5f1f5;border-radius:16px;padding:12px 14px;margin-top:8px}
+.jd-leg-box summary{font-size:12.5px;font-weight:800;color:#0f2942;cursor:pointer}
+.jd-leg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.jd-leg-item{display:flex;align-items:center;gap:8px;background:#f8fbfd;border-radius:10px;padding:7px 8px}
+.jd-leg-item b{display:block;font-size:12px;color:#0f172a}.jd-leg-item small{display:block;font-size:10.5px;color:#64748b}
+
 .nav button.on{color:#0891b2;background:#e0f7fa}
 .nav.n5{grid-template-columns:repeat(5,1fr)}
 .nav.n6{grid-template-columns:repeat(6,1fr)}
