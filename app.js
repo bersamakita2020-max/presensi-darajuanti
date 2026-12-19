@@ -758,11 +758,11 @@
 
         $('#isi').innerHTML = bannerBelum + summaryHtml + switchHtml + mainHtml + legHtml;
 
-        $$('[data-jdm]').forEach(b => b.onclick = () => { S.jdMode = b.dataset.jdm; renderBody(); });
-        $$('[data-jdf]').forEach(b => b.onclick = () => { S.jdFilter = b.dataset.jdf; renderBody(); });
-        $$('.jd-cell[data-tgl]').forEach(c => c.onclick = () => {
+        document.querySelectorAll('[data-jdm]').forEach(b => b.onclick = () => { S.jdMode = b.dataset.jdm; renderBody(); });
+        document.querySelectorAll('[data-jdf]').forEach(b => b.onclick = () => { S.jdFilter = b.dataset.jdf; renderBody(); });
+        document.querySelectorAll('.jd-cell[data-tgl]').forEach(c => c.onclick = () => {
           pilihTgl = c.dataset.tgl;
-          $$('.jd-cell.sel').forEach(x => x.classList.remove('sel'));
+          document.querySelectorAll('.jd-cell.sel').forEach(x => x.classList.remove('sel'));
           c.classList.add('sel');
           const dEl = $('#jd-det');
           if (dEl) dEl.innerHTML = renderDetail(pilihTgl);
