@@ -435,6 +435,16 @@ textarea.inp{min-height:92px;resize:vertical}
 .jd-leg-item{display:flex;align-items:center;gap:8px;background:#f8fbfd;border-radius:10px;padding:7px 8px}
 .jd-leg-item b{display:block;font-size:12px;color:#0f172a}.jd-leg-item small{display:block;font-size:10.5px;color:#64748b}
 
+/* Tombol Kategori Pengajuan (Izin, Sakit, TL, Cuti) & Grid Jenis Cuti */
+.seg.seg-4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.seg.seg-4 button{min-height:44px;font-size:13.5px;font-weight:800;border-radius:12px;padding:8px 4px}
+.seg.seg-4 button.seg-cuti{color:#6d28d9}
+.seg.seg-4 button.seg-cuti.on{background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;box-shadow:0 4px 12px rgba(124,58,237,.25)}
+.cuti-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cuti-opt{min-height:46px;padding:10px 10px;border-radius:14px;background:#fff;border:1.5px solid #e2e8f0;font-size:13px;font-weight:700;color:#334155;text-align:center;line-height:1.25;transition:all .15s}
+.cuti-opt:active{transform:scale(.97)}
+.cuti-opt.on{background:#f5f3ff;border-color:#7c3aed;color:#6d28d9;box-shadow:0 4px 12px rgba(124,58,237,.14)}
+
 .nav button.on{color:#0891b2;background:#e0f7fa}
 .nav.n5{grid-template-columns:repeat(5,1fr)}
 .nav.n6{grid-template-columns:repeat(6,1fr)}

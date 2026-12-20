@@ -377,9 +377,13 @@
     const otoJenis = (S.info && S.info.auto_setuju_jenis) || [], otoOn = otoMaks > 0 && otoJenis.indexOf(jenis) >= 0;
     const ph = { IZIN: 'Mis. keperluan keluarga mendesak…', SAKIT: 'Mis. demam, istirahat sesuai anjuran dokter…', TL: 'Lokasi & kegiatan tugas lapangan…', CUTI_TAHUNAN: 'Keperluan cuti tahunan…', CUTI_BESAR: 'Alasan cuti besar…', CUTI_MELAHIRKAN: 'Persiapan / pasca melahirkan…', CUTI_ALASAN_PENTING: 'Jelaskan alasan penting…', CUTI_SAKIT: 'Diagnosis / anjuran dokter…', CLTN: 'Alasan CLTN…' }[jenis] || 'Keterangan…';
     const m0 = S.ajTgl && S.ajTgl.m >= hari ? S.ajTgl.m : hari, s0 = S.ajTgl && S.ajTgl.s >= m0 ? S.ajTgl.s : m0;
+    const mainTabs = '<div class="seg seg-4">' +
+      ['IZIN', 'SAKIT', 'TL'].map(j => '<button type="button" data-go="ajukan" data-arg="' + j + '" class="' + (j === jenis ? 'on' : '') + '">' + (j === 'TL' ? 'TL' : j.charAt(0) + j.slice(1).toLowerCase()) + '</button>').join('') +
+      '<button type="button" data-go="ajukan" data-arg="CUTI_TAHUNAN" class="seg-cuti' + (isCuti ? ' on' : '') + '">Cuti</button>' +
+      '</div>';
     const segHtml = isCuti
-      ? '<div class="seg" style="flex-wrap:wrap">' + CUTI_J.map(j => '<button type="button" data-go="ajukan" data-arg="' + j + '" class="' + (j === jenis ? 'on' : '') + '" style="font-size:12px">' + (CUTI_L[j] || j) + '</button>').join('') + '</div><p style="font-size:12px;color:var(--muted);margin:8px 0 0">Cuti mengikuti PP 11/2017 / Perka BKN 24/2017 (PNS) &amp; PP 49/2018 (PPPK). <b>Selalu menunggu persetujuan admin</b>; jika disetujui, tercatat C di jadwal.</p><div id="cuti-saldo" class="bukti-info">Memuat sisa cuti…</div>'
-      : '<div class="seg">' + ['IZIN', 'SAKIT', 'TL'].map(j => '<button type="button" data-go="ajukan" data-arg="' + j + '" class="' + (j === jenis ? 'on' : '') + '">' + (j === 'TL' ? 'TL' : j.charAt(0) + j.slice(1).toLowerCase()) + '</button>').join('') + '</div><p style="font-size:12px;margin:8px 0 0"><button type="button" class="ib" data-go="ajukan" data-arg="CUTI_TAHUNAN" style="border:0;background:none;color:var(--ungu,#7c3aed);font-weight:700;padding:0">Ajukan cuti ASN →</button></p>';
+      ? mainTabs + '<div class="cuti-grid">' + CUTI_J.map(j => '<button type="button" data-go="ajukan" data-arg="' + j + '" class="cuti-opt' + (j === jenis ? ' on' : '') + '">' + (CUTI_L[j] || j) + '</button>').join('') + '</div><p style="font-size:12px;color:var(--muted);margin:8px 0 0">Cuti mengikuti PP 11/2017 / Perka BKN 24/2017 (PNS) &amp; PP 49/2018 (PPPK). <b>Selalu menunggu persetujuan admin</b>; jika disetujui, tercatat C di jadwal.</p><div id="cuti-saldo" class="bukti-info">Memuat sisa cuti…</div>'
+      : mainTabs;
     app.innerHTML = '<div class="view">' + appbar(isCuti ? ('Pengajuan ' + (CUTI_L[jenis] || 'Cuti')) : 'Pengajuan Ketidakhadiran') + '<form class="pad" id="f-aj">' +
       segHtml +
       '<div class="card"><div class="row2"><label class="f"><span>Tanggal mulai</span><input class="inp" type="date" name="m" value="' + m0 + '" required></label><label class="f"><span>Tanggal selesai</span><input class="inp" type="date" name="s" value="' + s0 + '" required></label></div>' +
@@ -498,7 +502,8 @@
   async function viewTukar() {
     app.innerHTML = '<div class="view">' + appbar('Tukar Shift') + '<div class="pad" id="isi"><div class="loading"><span class="spin d"></span></div></div></div>' + nav('jadwal');
     let d;
-    try { d = await api('tukar.daftar', {}); } catch (e) { $('#isi').innerHTML = '<p>' + esc(e.message) + '</p>'; return; }
+    try { d = await api('tukar.daftar', {}); } catch (e) { $('#isi').innerHTML = '<div class="note bad"><span class="ni">!</span><div>' + esc(e.message) + '</div></div>'; return; }
+    d.masuk = d.masuk || []; d.keluar = d.keluar || []; d.riwayat = d.riwayat || [];
     $('#isi').innerHTML = (d.bisa_tukar ? '<button class="btn pri" data-go="tukar" data-arg="baru" style="margin-bottom:14px">⇄ Ajukan tukar shift</button>' : '<div class="note info"><span class="ni">' + I.kal + '</span><div>Tukar shift hanya untuk pegawai grup SHIFT.</div></div>') +
       '<div class="sec-title">Permintaan masuk' + (d.masuk.length ? ' · ' + d.masuk.length : '') + '</div>' + (d.masuk.length ? d.masuk.map(r => kartuTukar(r, 'masuk')).join('') : '<p class="kosong">Tidak ada permintaan yang menunggu jawaban Anda.</p>') +
       '<div class="sec-title">Permintaan saya</div>' + (d.keluar.length ? d.keluar.map(r => kartuTukar(r, 'keluar')).join('') : '<p class="kosong">Tidak ada permintaan yang sedang menunggu.</p>') +
