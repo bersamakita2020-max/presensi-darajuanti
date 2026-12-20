@@ -276,6 +276,9 @@
         : '<button class="quick-item qi-row" id="btn-peringkat"><span class="q-ico qi-gold">' + I.kal + '</span><div><b>Peringkat</b><small>Skor disiplin & level</small></div></button>') +
       '</div>' +
 
+      /* TOMBOL TUKAR SHIFT (KHUSUS PEGAWAI SHIFT — TEPAT DI ATAS LAPORAN PEKAN INI) */
+      (r.bisa_tukar ? '<button class="tk-quick-btn" data-go="tukar"><span class="tkq-ico">⇄</span><div><b>Tukar Shift dengan Rekan</b><span>Ajukan atau jawab tukar jadwal · tanpa admin</span></div>' + (tk.masuk ? '<em class="tkq-bdg">' + tk.masuk + '</em>' : '<span class="tkq-go">›</span>') + '</button>' : '') +
+
       /* LAPORAN PEKAN INI */
       (pekanHtml ? '<div class="week-card"><div class="week-head"><h3>Laporan Pekan Ini</h3><button data-go="riwayat">Lihat Bulanan →</button></div><div class="week-strip">' + pekanHtml + '</div></div>' : '') +
 
@@ -288,7 +291,6 @@
       '<button class="btn-link" data-go="jadwal" style="font-size:12.5px">Jadwal ›</button></div></div>' +
 
       lbr + notifTukar + notif +
-      (r.bisa_tukar ? '<div style="margin-bottom:14px"><button class="btn-aksi b-tukar" data-go="tukar" style="width:100%"><span class="bi">⇄</span><div class="tx"><b>TUKAR SHIFT</b><span>Dengan rekan · tanpa admin</span></div>' + (tk.masuk ? '<em class="bdg">' + tk.masuk + '</em>' : '') + '</button></div>' : '') +
       '</div></div>' + nav('beranda');
 
     const gc = $('#gam-card'); if (gc) gc.onclick = bukaPapanPeringkat;
