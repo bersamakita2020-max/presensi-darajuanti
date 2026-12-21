@@ -245,7 +245,7 @@
       /* KARTU PENILAIAN & GAMIFIKASI DISIPLIN */
       '<div class="gam-card" id="gam-card">' +
       '<div class="gam-top"><div class="gam-brand"><img src="' + esc(logo()) + '" alt=""><span>PRESENSI DARA JUANTI</span></div>' +
-      '<span class="gam-sched"><i></i>' + (jad0 ? esc(jad0.nama) : 'Senin–Sabtu') + '</span></div>' +
+      '<span class="gam-sched"><i></i>' + (jad0 ? esc(jad0.nama) : 'Libur hari ini') + '</span></div>' +
       '<div class="gam-mid">' +
       '<div class="hex-badge"><div class="hex-inner"><b>' + (pen.level || 1) + '</b><span>★</span></div></div>' +
       '<div class="gam-lv"><small>PERINGKAT DISIPLIN</small><b>Level ' + (pen.level || 1) + ' · ' + esc(pen.gelar || 'Pemula Dara Juanti') + '</b></div>' +
@@ -266,7 +266,7 @@
       '</div>' +
 
       /* AKSES CEPAT 2x2 (TANPA DUPLIKASI PRESENSI, LANGSUNG AKSES JADWAL) */
-      '<div class="sec-row"><div><h3>Akses Cepat</h3><p class="sec-desc">Pintasan menu pendukung di luar presensi masuk & pulang</p></div><span class="sec-tag">🕒 ' + (jad0 ? esc(jad0.jam) : 'Senin–Sabtu') + '</span></div>' +
+      '<div class="sec-row"><div><h3>Akses Cepat</h3><p class="sec-desc">Pintasan menu pendukung di luar presensi masuk & pulang</p></div><span class="sec-tag">🕒 ' + (jad0 ? esc(jad0.nama + ' · ' + jad0.jam) : 'Libur hari ini') + '</span></div>' +
       '<div class="quick-grid qg-2">' +
       '<button class="quick-item qi-row" data-go="jadwal"><span class="q-ico qi-teal">' + I.kal + '</span><div><b>Jadwal Saya</b><small>Shift, jam & libur bulanan</small></div></button>' +
       '<button class="quick-item qi-row" data-go="riwayat"><span class="q-ico qi-blue">' + I.riw + '</span><div><b>Riwayat</b><small>Rekap hadir & keterlambatan</small></div></button>' +

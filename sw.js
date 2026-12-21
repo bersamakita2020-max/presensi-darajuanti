@@ -1,6 +1,6 @@
 /* Service worker — Network-First untuk kode aplikasi (auto-update instan di HP terinstal). API TIDAK pernah di-cache. */
-const VERSI = 'presensi-dj-v20.0.10';
-const CANGKANG = ['./', './index.html', './app.css?v=20.0.10', './app.js?v=20.0.10', './api.js?v=20.0.10', './scanner.js', './config.js?v=20.0.10', './vendor/jsQR.min.js', './manifest.webmanifest',
+const VERSI = 'presensi-dj-v20.0.11';
+const CANGKANG = ['./', './index.html', './app.css?v=20.0.11', './app.js?v=20.0.11', './api.js?v=20.0.11', './scanner.js', './config.js?v=20.0.11', './vendor/jsQR.min.js', './manifest.webmanifest',
   './assets/logo-puskesmas.png', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/favicon.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSI).then(c => c.addAll(CANGKANG)).then(() => self.skipWaiting()));
